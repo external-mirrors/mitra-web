@@ -483,7 +483,10 @@
         "view_group_members": "Ver miembros del grupo",
         "group_members_are_not_known": "No se conocen los miembros del grupo",
         "affiliation_admin": "Administrador",
-        "affiliation_member": "Miembro"
+        "affiliation_member": "Miembro",
+        "posts_in_this_group_are_only_visible_to_group_members": "Solo los miembros pueden ver lo que se publica en este grupo",
+        "members": "Miembros",
+        "followers": "Seguidores"
     },
     "group_form": {
         "create_group": "Crear grupo",
