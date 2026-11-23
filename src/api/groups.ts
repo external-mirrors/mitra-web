@@ -6,6 +6,7 @@ import { Profile } from "./users"
 
 export async function createGroup(
   authToken: string,
+  groupType: "public" | "private",
   name: string,
   description: string,
 ): Promise<Profile> {
@@ -13,7 +14,7 @@ export async function createGroup(
   const response = await http(url, {
     method: "POST",
     authToken,
-    json: { name, description },
+    json: { group_type: groupType, name, description },
   })
   const data = await handleResponse(response)
   return data
@@ -92,6 +93,50 @@ export async function getGroupMembers(
   const response = await http(url, { authToken })
   const data = await handleResponse(response)
   return data
+}
+
+export async function getGroupMembershipRequests(
+  authToken: string,
+  groupId: string,
+  url?: string,
+): Promise<ProfileListPage> {
+  if (!url) {
+    url = `${BACKEND_URL}/api/v1/groups/${groupId}/membership_requests`
+  }
+  const response = await http(url, { authToken })
+  const data = await handleResponse(response)
+  return {
+    profiles: data,
+    nextPageUrl: getNextPageUrl(response),
+  }
+}
+
+export async function acceptMembershipRequest(
+  authToken: string,
+  groupId: string,
+  memberId: string,
+): Promise<void> {
+  const url = `${BACKEND_URL}/api/v1/groups/${groupId}/membership_requests/accept`
+  const response = await http(url, {
+    method: "POST",
+    authToken,
+    json: { member_id: memberId },
+  })
+  await handleResponse(response, 204)
+}
+
+export async function rejectMembershipRequest(
+  authToken: string,
+  groupId: string,
+  memberId: string,
+): Promise<void> {
+  const url = `${BACKEND_URL}/api/v1/groups/${groupId}/membership_requests/reject`
+  const response = await http(url, {
+    method: "POST",
+    authToken,
+    json: { member_id: memberId },
+  })
+  await handleResponse(response, 204)
 }
 
 export async function getGroups(

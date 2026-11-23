@@ -10,6 +10,18 @@
         </template>
       </h1>
       <form class="create-feed" @submit.prevent="onCreateGroup">
+        <select
+          v-if="!groupId"
+          v-model="groupType"
+        >
+          <option
+            v-for="item in GROUP_TYPES"
+            :key="item.name"
+            :value="item.value"
+          >
+            {{ item.name }}
+          </option>
+        </select>
         <input
           v-if="!groupId"
           type="text"
@@ -67,10 +79,16 @@ const router = useRouter()
 const { ensureAuthToken } = useCurrentUser()
 const { setPageTitle } = useTitle()
 
+const GROUP_TYPES = [
+  { name: t("group_form.public_group"), value: "public" },
+  { name: t("group_form.private_group"), value: "private" },
+]
+
 const groupId = ref<string | null>(null)
 const groupName = ref<string>("")
 const groupDescription = ref<string>("")
 const groupDescriptionElement = ref<HTMLTextAreaElement | null>(null)
+const groupType = ref<"public" | "private">("public")
 const isLoading = ref(false)
 const errorMessage = ref<string | null>(null)
 
@@ -87,6 +105,7 @@ async function onCreateGroup() {
     } else {
       await createGroup(
         authToken,
+        groupType.value,
         groupName.value,
         groupDescription.value,
       )

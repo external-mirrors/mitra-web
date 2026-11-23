@@ -322,7 +322,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: { onlyAuthenticated: true },
   },
   {
-    path: "/groups/:groupId/:tabName(members|followers)",
+    path: "/groups/:groupId/:tabName(members|followers|requests)",
     name: "group-member-list",
     component: GroupMemberList,
     meta: { onlyAuthenticated: true },

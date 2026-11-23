@@ -9,7 +9,7 @@
         </router-link>
       </div>
       <div
-        v-if="group && canViewFollowers()"
+        v-if="group && canManageGroup()"
         class="tab-bar"
       >
         <a
@@ -18,6 +18,14 @@
           @click="switchTab('members')"
         >
           {{ $t('groups.members') }}
+        </a>
+        <a
+          v-if="group.group_type === 'private'"
+          class="tab"
+          :class="{ active: tabName === 'requests' }"
+          @click="switchTab('requests')"
+        >
+          {{ $t('groups.requests') }}
         </a>
         <a
           class="tab"
@@ -44,10 +52,10 @@
         >
           <profile-list-item :profile="member.account">
             <template #profile-actions>
-                <div class="member-info">
-                  {{ getAffiliationDisplay(member.affiliation) }}
-                </div>
-              </template>
+              <div class="member-info">
+                {{ getAffiliationDisplay(member.affiliation) }}
+              </div>
+            </template>
           </profile-list-item>
         </router-link>
       </div>
@@ -70,6 +78,42 @@
           {{ $t('profile_list.show_more_users') }}
         </button>
       </div>
+      <div
+        v-else-if="tabName === 'requests'"
+        class="profile-list"
+      >
+        <router-link
+          v-for="profile in requests"
+          :key="profile.id"
+          :to="getActorLocation('profile', profile)"
+        >
+          <profile-list-item :profile="profile">
+            <template #profile-actions>
+              <button
+                class="icon"
+                :title="$t('groups.accept_membership_request')"
+                @click.prevent="onAcceptMembershipRequest(profile.id)"
+              >
+                <icon-check></icon-check>
+              </button>
+              <button
+                class="icon"
+                :title="$t('groups.reject_membership_request')"
+                @click.prevent="onRejectMembershipRequest(profile.id)"
+              >
+                <icon-remove></icon-remove>
+              </button>
+            </template>
+          </profile-list-item>
+        </router-link>
+        <button
+          v-if="requestsNextPageUrl"
+          class="btn secondary next-btn"
+          @click="loadRequestsPage()"
+        >
+          {{ $t('groups.show_more_requests') }}
+        </button>
+      </div>
       <loader v-if="isLoading"></loader>
     </template>
   </sidebar-layout>
@@ -83,9 +127,14 @@ import { useRoute, useRouter } from "vue-router"
 import {
   getGroupFollowers,
   getGroupMembers,
+  getGroupMembershipRequests,
+  acceptMembershipRequest,
+  rejectMembershipRequest,
   Affiliation,
 } from "@/api/groups"
 import { getProfile, Profile, ProfileWrapper } from "@/api/users"
+import IconRemove from "@/assets/feather/x.svg?component"
+import IconCheck from "@/assets/feather/check.svg?component"
 import Loader from "@/components/Loader.vue"
 import ProfileListItem from "@/components/ProfileListItem.vue"
 import SidebarLayout from "@/components/SidebarLayout.vue"
@@ -100,23 +149,25 @@ const { getActorLocation } = useActorHandle()
 const { ensureAuthToken, ensureCurrentUser } = useCurrentUser()
 const { setPageTitle } = useTitle()
 
-const tabName = ref<"members" | "followers">("members")
+const tabName = ref<"members" | "followers" | "requests">("members")
 const group = ref<ProfileWrapper | null>(null)
 const currentUserAffiliation = ref<"admin" | "member" | "none">("none")
 const members = ref<Affiliation[]>([])
 const followers = ref<Profile[]>([])
 const followersNextPageUrl = ref<string | null>(null)
+const requests = ref<Profile[]>([])
+const requestsNextPageUrl =  ref<string | null>(null)
 const isLoading = ref(false)
 
 function getAffiliationDisplay(affiliation: "admin" | "member"): string {
   return t(`groups.affiliation_${affiliation}`)
 }
 
-async function switchTab(name: "members" | "followers") {
+async function switchTab(name: "members" | "followers" | "requests") {
   router.push({ name: "group-member-list", params: { tabName: name } })
 }
 
-function canViewFollowers(): boolean {
+function canManageGroup(): boolean {
   return currentUserAffiliation.value === "admin"
 }
 
@@ -136,9 +187,51 @@ async function loadFollowersPage() {
   isLoading.value = false
 }
 
+async function loadRequestsPage() {
+  if (group.value === null) {
+    return
+  }
+  isLoading.value = true
+  const authToken = ensureAuthToken()
+  const page = await getGroupMembershipRequests(
+    authToken,
+    group.value.id,
+    requestsNextPageUrl.value ?? undefined,
+  )
+  requests.value.push(...page.profiles)
+  requestsNextPageUrl.value = page.nextPageUrl
+  isLoading.value = false
+}
+
+async function onAcceptMembershipRequest(profileId: string) {
+  if (group.value === null) {
+    return
+  }
+  const authToken = ensureAuthToken()
+  await acceptMembershipRequest(
+    authToken,
+    group.value.id,
+    profileId,
+  )
+  requests.value = requests.value.filter((profile) => profile.id !== profileId)
+}
+
+async function onRejectMembershipRequest(profileId: string) {
+  if (group.value === null) {
+    return
+  }
+  const authToken = ensureAuthToken()
+  await rejectMembershipRequest(
+    authToken,
+    group.value.id,
+    profileId,
+  )
+  requests.value = requests.value.filter((profile) => profile.id !== profileId)
+}
+
 onMounted(async () => {
   setPageTitle(t("groups.group"))
-  tabName.value = route.params.tabName as "members" | "followers"
+  tabName.value = route.params.tabName as "members" | "followers" | "requests"
   isLoading.value = true
   const authToken = ensureAuthToken()
   const _group = await getProfile(
@@ -155,6 +248,8 @@ onMounted(async () => {
     members.value = _members
   } else if (tabName.value === "followers") {
     await loadFollowersPage()
+  } else if (tabName.value === "requests") {
+    await loadRequestsPage()
   }
   isLoading.value = false
 })
@@ -191,6 +286,8 @@ onMounted(async () => {
 }
 
 .profile {
+  @include block-icon;
+
   .member-info {
     @include badge;
   }

@@ -30,6 +30,7 @@
           <icon-truck v-else-if="notification.type === 'move'"></icon-truck>
           <icon-user-check v-else-if="notification.type === 'admin.sign_up'"></icon-user-check>
           <icon-user-check v-else-if="notification.type === 'moderation_warning'"></icon-user-check>
+          <icon-user-plus v-else-if="notification.type === 'group_membership_request'"></icon-user-plus>
           <i18n-t :keypath="getNotificationTextKeypath(notification)" scope="global">
             <template #name>
               <router-link
@@ -70,6 +71,21 @@
             <timestamp :date="notification.created_at" :preset="shortPostTimestamp ? 'short' : 'full'"></timestamp>
           </div>
         </div>
+        <router-link
+          v-else-if="notification.type === 'group_membership_request'"
+          class="profile"
+          :to="{ name: 'group-member-list', params: { groupId: notification.account.id, tabName: 'requests' } }"
+        >
+          <div class="floating-avatar">
+            <avatar :profile="notification.account"></avatar>
+          </div>
+          <profile-display-name :profile="getSender(notification)">
+          </profile-display-name>
+          <div class="actor-address">{{ getActorHandle(notification.account) }}</div>
+          <div class="timestamp">
+            <timestamp :date="notification.created_at" :preset="shortPostTimestamp ? 'short' : 'full'"></timestamp>
+          </div>
+        </router-link>
         <router-link
           v-else-if="notification.status === null"
           class="profile"
@@ -208,6 +224,8 @@ function getNotificationTextKeypath(notification: Notification): string {
     } else {
       throw new Error("unsupported warning type")
     }
+  } else if (notification.type === "group_membership_request") {
+    return "notifications.group_has_a_pending_membership_request"
   } else {
     // Unexpected notification type
     return ""
