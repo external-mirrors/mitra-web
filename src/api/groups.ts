@@ -95,6 +95,16 @@ export async function getGroupMembers(
   return data
 }
 
+export async function removeGroupMember(
+  authToken: string,
+  groupId: string,
+  memberId: string,
+): Promise<void> {
+  const url = `${BACKEND_URL}/api/v1/groups/${groupId}/members/${memberId}`
+  const response = await http(url, { method: "DELETE", authToken })
+  await handleResponse(response, 204)
+}
+
 export async function getGroupMembershipRequests(
   authToken: string,
   groupId: string,

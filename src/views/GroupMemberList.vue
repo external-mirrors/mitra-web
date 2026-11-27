@@ -55,6 +55,14 @@
               <div class="member-info">
                 {{ getAffiliationDisplay(member.affiliation) }}
               </div>
+              <button
+                v-if="canManageGroup() && member.affiliation === 'member'"
+                class="icon"
+                :title="$t('groups.remove_member')"
+                @click.prevent="onRemoveMember(member.account)"
+              >
+                <icon-remove></icon-remove>
+              </button>
             </template>
           </profile-list-item>
         </router-link>
@@ -130,6 +138,7 @@ import {
   getGroupMembershipRequests,
   acceptMembershipRequest,
   rejectMembershipRequest,
+  removeGroupMember,
   Affiliation,
 } from "@/api/groups"
 import { getProfile, Profile, ProfileWrapper } from "@/api/users"
@@ -185,6 +194,20 @@ async function loadFollowersPage() {
   followers.value.push(...page.profiles)
   followersNextPageUrl.value = page.nextPageUrl
   isLoading.value = false
+}
+
+async function onRemoveMember(member: Profile) {
+  if (group.value === null) {
+    return
+  }
+  const memberName = (new ProfileWrapper(member)).getDisplayName()
+  if (confirm(t("groups.you_want_to_remove_from_group", { name: memberName }))) {
+    isLoading.value = true
+    const authToken = ensureAuthToken()
+    await removeGroupMember(authToken, group.value.id, member.id)
+    members.value = members.value.filter((affiliation) => affiliation.account.id !== member.id)
+    isLoading.value = false
+  }
 }
 
 async function loadRequestsPage() {

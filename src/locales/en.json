@@ -370,6 +370,8 @@
     "group_members_are_not_known": "Group members are not known",
     "affiliation_admin": "Admin",
     "affiliation_member": "Member",
+    "remove_member": "Remove member",
+    "you_want_to_remove_from_group": "Are you sure you want to remove {name} from the group?",
     "accept_membership_request": "Accept membership request",
     "reject_membership_request": "Reject membership request",
     "show_more_requests": "Show more requests"
