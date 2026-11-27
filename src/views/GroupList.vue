@@ -165,10 +165,6 @@ onMounted(async () => {
 
 .profile {
   @include block-icon;
-
-  .icon > svg {
-    vertical-align: middle;
-  }
 }
 
 .next-btn {
