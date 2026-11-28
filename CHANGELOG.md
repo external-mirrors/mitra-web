@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Navigate to group timeline after creating group.
 - Changed icon for "Edit group" action.
 - Navigate to created thread instead of home timeline when reposting with comment.
+- Updated translations ([#183](https://codeberg.org/silverpill/mitra-web/pulls/183)).
 
 ### Fixed
 
