@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Added option for creating a private group to group form.
 - Added page for managing group membership requests.
 - Allowed admins to remove members from private groups.
+- Added "edit group" and "delete group" buttons to the top panel in group timeline.
 
 ### Changed
 

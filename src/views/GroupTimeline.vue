@@ -3,12 +3,28 @@
     <template #content>
       <div v-if="group" class="group-info">
         <router-link
+          class="group-name"
           :to="getActorLocation('profile', group)"
         >
           {{ group.getDisplayName() }}
         </router-link>
         <router-link
-          id="view-members"
+          v-if="canManageGroup()"
+          class="icon"
+          :title="$t('groups.edit_group')"
+          :to="{ name: 'group-edit', params: { groupId: group.id } }"
+        >
+          <icon-configure></icon-configure>
+        </router-link>
+        <button
+          v-if="canManageGroup()"
+          class="icon"
+          :title="$t('groups.delete_group')"
+          @click.prevent="onDeleteGroup()"
+        >
+          <icon-delete></icon-delete>
+        </button>
+        <router-link
           class="icon"
           :to="{ name: 'group-member-list', params: { groupId: group.id, tabName: 'members' } }"
           :title="$t('groups.view_group_members')"
@@ -18,12 +34,11 @@
         <button
           v-if="canCreatePost()"
           type="button"
-          id="create-post"
           class="icon"
           @click="postEditorVisible = !postEditorVisible"
           :title="$t('groups.create_post')"
         >
-          <icon-edit></icon-edit>
+          <icon-write></icon-write>
         </button>
       </div>
       <post-editor
@@ -55,13 +70,15 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
-import { useRoute } from "vue-router"
+import { useRoute, useRouter } from "vue-router"
 
-import { getGroupMembers, getGroupTimeline } from "@/api/groups"
+import { deleteGroup, getGroupMembers, getGroupTimeline } from "@/api/groups"
 import { addRelationships, Post } from "@/api/posts"
 import { getProfile, ProfileWrapper } from "@/api/users"
-import IconEdit from "@/assets/feather/edit.svg?component"
+import IconWrite from "@/assets/feather/edit.svg?component"
 import IconUsers from "@/assets/feather/users.svg?component"
+import IconConfigure from "@/assets/feather/sliders.svg?component"
+import IconDelete from "@/assets/feather/trash.svg?component"
 import Loader from "@/components/Loader.vue"
 import PostEditor from "@/components/PostEditor.vue"
 import PostList from "@/components/PostList.vue"
@@ -72,6 +89,7 @@ import { useCurrentUser } from "@/composables/user"
 
 const { t } = useI18n({ useScope: "global" })
 const route = useRoute()
+const router = useRouter()
 const { getActorLocation } = useActorHandle()
 const { ensureCurrentUser, ensureAuthToken } = useCurrentUser()
 const { setPageTitle } = useTitle()
@@ -96,6 +114,20 @@ function canView(): boolean {
 
 function canCreatePost(): boolean {
   return canView()
+}
+
+function canManageGroup(): boolean {
+  return currentUserAffiliation.value === "admin"
+}
+
+async function onDeleteGroup() {
+  if (group.value === null) {
+    return false
+  }
+  if (confirm(t("groups.confirm_delete_this_group"))) {
+    await deleteGroup(ensureAuthToken(), group.value.id)
+    router.push({ name: "group-list", params: { tabName: "moderating" } })
+  }
 }
 
 async function loadTimelinePage(
@@ -158,12 +190,8 @@ onMounted(async () => {
   gap: $block-inner-padding;
   margin-bottom: $block-outer-padding;
 
-  #view-members {
-    margin-left: auto;
-  }
-
-  #create-post {
-    //margin-left: auto;
+  .group-name {
+    margin-right: auto;
   }
 }
 
