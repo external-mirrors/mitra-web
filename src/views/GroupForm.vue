@@ -9,7 +9,11 @@
           {{ $t('group_form.create_group') }}
         </template>
       </h1>
-      <form class="create-feed" @submit.prevent="onSaveGroup">
+      <form
+        v-if="!isLoading"
+        class="create-feed"
+        @submit.prevent="onSaveGroup"
+      >
         <select
           v-if="!groupId"
           v-model="groupType"

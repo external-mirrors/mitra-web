@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Navigate to group timeline after creating group.
 - Changed icon for "Edit group" action.
 
+### Fixed
+
+- Hide group form while group data is loading.
+
 ## [6.0.1] - 2026-11-20
 
 ### Changed
