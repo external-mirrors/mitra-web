@@ -9,7 +9,7 @@
           {{ $t('group_form.create_group') }}
         </template>
       </h1>
-      <form class="create-feed" @submit.prevent="onCreateGroup">
+      <form class="create-feed" @submit.prevent="onSaveGroup">
         <select
           v-if="!groupId"
           v-model="groupType"
@@ -92,18 +92,19 @@ const groupType = ref<"public" | "private">("public")
 const isLoading = ref(false)
 const errorMessage = ref<string | null>(null)
 
-async function onCreateGroup() {
+async function onSaveGroup() {
   const authToken = ensureAuthToken()
   isLoading.value = true
+  let group
   try {
     if (groupId.value !== null) {
-      await updateGroup(
+      group = await updateGroup(
         authToken,
         groupId.value,
         groupDescription.value,
       )
     } else {
-      await createGroup(
+      group = await createGroup(
         authToken,
         groupType.value,
         groupName.value,
@@ -117,7 +118,7 @@ async function onCreateGroup() {
     isLoading.value = false
   }
   errorMessage.value = null
-  router.push({ name: "group-list", params: { tabName: "moderating" } })
+  router.push({ name: "group-timeline", params: { groupId: group.id } })
 }
 
 onMounted(async () => {
