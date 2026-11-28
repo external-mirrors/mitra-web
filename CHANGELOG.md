@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Improved vertical alignment of icons in profile blocks.
 - Navigate to group timeline after creating group.
+- Changed icon for "Edit group" action.
 
 ## [6.0.1] - 2026-11-20
 
