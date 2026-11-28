@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Improved vertical alignment of icons in profile blocks.
 - Navigate to group timeline after creating group.
 - Changed icon for "Edit group" action.
+- Navigate to created thread instead of home timeline when reposting with comment.
 
 ### Fixed
 

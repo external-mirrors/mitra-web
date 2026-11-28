@@ -719,9 +719,9 @@ async function onRepostWithComment() {
   repostFormVisible.value = true
 }
 
-function onRepostCreated() {
+function onRepostCreated(repost: Post) {
   repostFormVisible.value = false
-  router.push({ name: "home" })
+  router.push({ name: "post", params: { postId: repost.id } })
 }
 
 function isRepostPossible(): boolean {
