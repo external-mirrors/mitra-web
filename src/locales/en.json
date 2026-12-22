@@ -1,6 +1,13 @@
 {
   "admin": {
     "administration": "Administration",
+    "invite_codes": {
+      "invite_codes": "Invite codes",
+      "note_optional": "Note (optional)",
+      "generate": "Generate",
+      "code": "Code",
+      "note": "Note"
+    },
     "users": {
       "delete_user": "Delete user",
       "confirm_delete_user": "Are you sure you want to delete {address}? This can not be undone.",

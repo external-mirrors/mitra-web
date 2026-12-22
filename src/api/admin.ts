@@ -45,3 +45,34 @@ export async function adminDeleteProfile(
   })
   await handleResponse(response, 204)
 }
+
+export interface InviteCode {
+  code: string,
+  note: string | null,
+}
+
+export async function adminGetInviteCodes(
+  authToken: string,
+): Promise<InviteCode[]> {
+  const url = `${BACKEND_URL}/api/v1/admin/invites`
+  const response = await http(url, {
+    method: "GET",
+    authToken,
+  })
+  const data = await handleResponse(response)
+  return data
+}
+
+export async function adminCreateInviteCode(
+  authToken: string,
+  note: string | null,
+): Promise<InviteCode> {
+  const url = `${BACKEND_URL}/api/v1/admin/invites`
+  const response = await http(url, {
+    method: "POST",
+    authToken,
+    json: { note },
+  })
+  const data = await handleResponse(response, 201)
+  return data
+}

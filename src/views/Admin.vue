@@ -13,6 +13,14 @@
             <icon-users></icon-users>
           </template>
         </link-block>
+        <link-block
+          :to="{ name: 'admin-invite-codes' }"
+          :title="$t('admin.invite_codes.invite_codes')"
+        >
+          <template #icon>
+            <icon-ticket></icon-ticket>
+          </template>
+        </link-block>
       </div>
     </template>
   </sidebar-layout>
@@ -22,6 +30,7 @@
 import { onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 
+import IconTicket from "@/assets/tabler/ticket.svg?component"
 import IconUsers from "@/assets/feather/users.svg?component"
 import LinkBlock from "@/components/LinkBlock.vue"
 import SidebarLayout from "@/components/SidebarLayout.vue"

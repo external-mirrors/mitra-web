@@ -13,6 +13,7 @@ import { useCurrentUser } from "@/composables/user"
 
 import AboutPage from "@/views/About.vue"
 import Admin from "@/views/Admin.vue"
+import AdminInviteCodeList from "@/views/AdminInviteCodeList.vue"
 import AdminUserList from "@/views/AdminUserList.vue"
 import BookmarkList from "@/views/BookmarkList.vue"
 import CustomFeedList from "@/views/CustomFeedList.vue"
@@ -337,6 +338,13 @@ const routes: Array<RouteRecordRaw> = [
     path: "/admin",
     name: "admin",
     component: Admin,
+    meta: { onlyAuthenticated: true },
+    beforeEnter: adminGuard,
+  },
+  {
+    path: "/admin/invites",
+    name: "admin-invite-codes",
+    component: AdminInviteCodeList,
     meta: { onlyAuthenticated: true },
     beforeEnter: adminGuard,
   },
