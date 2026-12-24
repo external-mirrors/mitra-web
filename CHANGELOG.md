@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Show "Hide image" button even if post is not marked as sensitive.
+
 ### Fixed
 
 - Removed `withDefaults` import warning.

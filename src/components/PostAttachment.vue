@@ -15,7 +15,7 @@
       </button>
     </div>
     <button
-      v-else-if="isSensitive"
+      v-else
       class="hide-image"
       :title="$t('post.hide_image')"
       @click.stop.prevent="hideImage()"
