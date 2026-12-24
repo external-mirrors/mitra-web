@@ -6,7 +6,7 @@
         :post="null"
         :in-reply-to="null"
         :repost-of="null"
-        :focus-on-mount="homeTimelineState === null"
+        :focus-on-mount="shouldFocusEditorOnMount()"
         @post-saved="insertPost"
       ></post-editor>
       <loader v-if="isLoading"></loader>
@@ -67,6 +67,14 @@ const { setPageTitle } = useTitle()
 const posts = ref<Post[]>([])
 const marker = ref<string | null>(null)
 const isLoading = ref(false)
+
+function shouldFocusEditorOnMount(): boolean {
+  return (
+    homeTimelineState.value === null
+    // Disable auto-focus if device may have virtual keyboard
+    && !matchMedia("(pointer: coarse)").matches
+  )
+}
 
 const visibleMarker = computed(() => {
   if (!marker.value) {
